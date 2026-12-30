@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meeting transcript</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#202320;font:17px/1.55 "Segoe UI",sans-serif}
+header{position:sticky;top:0;background:#101310;color:white;z-index:1;padding:18px 5vw;box-shadow:0 4px 12px #0001}
+.wrap,main{max-width:990px;margin:auto}h1{font-size:24px;line-height:1.2;margin:0 0 12px;letter-spacing:-.7px}h1 b{color:#c0f400}
+audio{display:block;width:100%;height:36px;margin:10px 0 5px}select,input,button,label{font:inherit;font-size:14px;border:1px solid #555b52;border-radius:6px;background:#202420;color:white;padding:7px 11px;min-width:0;cursor:pointer}
+option{background:#202420}input{cursor:text;flex:2}nav{display:flex;flex-wrap:wrap;gap:6px}#file{max-width:320px}button:hover,label:hover{background:#c0f400;color:#132000}
+small{display:block;color:#c5cbc0;font-size:12px;overflow-wrap:anywhere}
+main{padding:12px 20px 90px}article{padding:16px 10px;border-bottom:1px solid #d9ddd3;display:grid;grid-template-columns:135px 1fr;gap:12px;scroll-margin-top:260px}
+article button{align-self:start;background:none;color:#43483d;border:0;text-align:left;font:14px Consolas,monospace;padding:5px}
+article strong{display:block;color:#172719;font:700 16px "Segoe UI",sans-serif;margin-top:3px}article.active{background:#ebffc2;border-left:3px solid #7f9c00}p{margin:0}article p{cursor:pointer}h2{font-size:15px;overflow-wrap:anywhere;color:#596154}#pick{display:none}
+@media(max-width:650px){body{font-size:16px}article{display:block;padding:12px 0}article strong{display:inline;margin-left:15px}header{padding:10px}h1{font-size:18px}nav>*{max-width:100%}input{flex-basis:55%}article{scroll-margin-top:330px}main{padding:10px}}
+</style>
+<header><div class="wrap"><h1>Meeting transcript<b>.</b></h1>
+<nav><select id="file" aria-label="Recording"></select><input id="q" placeholder="Search every recording" type="search"><select id="who" aria-label="Speaker"></select><button id="now">Find playing</button><label for="pick">Locate audio</label><input type="file" id="pick" accept="audio/*,video/*"></nav>
+<audio controls id="player" preload="metadata"></audio><small id="msg"></small><small id="count"></small></div></header><main id="rows"></main>
+<script>
+const data=/*MEETINGS*/;const el=s=>document.getElementById(s),file=el('file'),q=el('q'),who=el('who'),player=el('player'),rows=el('rows'),msg=el('msg');
+let current=0,active=null,displayed=[];
+const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':');
+const add=(p,tag,s)=>{let child=document.createElement(tag);child.textContent=s;p.append(child);return child};
+file.add(new Option('All recordings','-1'));data.forEach((d,i)=>file.add(new Option((i+1)+' · '+d.name,i)));
+who.add(new Option('All speakers',''));new Set(data.flatMap(d=>d.items.map(t=>t.speaker))).forEach(s=>who.add(new Option(s,s)));
+function load(i){current=i;msg.textContent='Playing source '+(i+1)+' · '+data[i].name;player.src=data[i].src}
+function seek(i,s){if(i!==current)load(i);player.currentTime=Math.max(0,s-.3);player.play().catch(()=>{})}
+function draw(){rows.replaceChildren();displayed=[];data.forEach((d,i)=>{if(+file.value!==-1&&+file.value!==i)return;
+let turns=d.items.filter(t=>(!who.value||t.speaker===who.value)&&t.text.toLowerCase().includes(q.value.toLowerCase().trim()));if(!turns.length)return;
+add(rows,'h2',(i+1)+' / '+d.name);for(let t of turns){let a=add(rows,'article',''),button=add(a,'button','▶ '+stamp(t.start));add(button,'strong',t.speaker);add(a,'p',t.text);a.onclick=()=>{if(!getSelection().toString())seek(i,t.start)};displayed.push({a,t,i})}});el('count').textContent=displayed.length+' passages · Click a time to listen. Automatic speaker labels may be wrong, especially during interruptions.';mark()}
+function mark(){let r=displayed.find(({t,i})=>i===current&&t.start-.35<=player.currentTime&&player.currentTime<t.end);if(active!==r){active?.a.classList.remove('active');active=r;r?.a.classList.add('active')}}
+q.oninput=who.onchange=draw;file.onchange=()=>{if(+file.value>=0)load(+file.value);draw()};player.ontimeupdate=mark;
+el('now').onclick=()=>{q.value=who.value='';file.value=current;draw();(active||displayed.find(r=>r.t.start>=player.currentTime))?.a.scrollIntoView({block:'center'})};
+player.onerror=()=>{msg.textContent='Source '+(current+1)+' unavailable. Use Locate audio to select '+data[current].name};
+el('pick').onchange=e=>{let f=e.target.files[0];if(f){let i=data.findIndex(d=>d.name===f.name);if(i<0)i=current;data[i].src=URL.createObjectURL(f);load(i);file.value=i;draw()}};
+load(0);draw();
+</script></html>

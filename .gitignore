@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+.ruff_cache/
+models/
+runtime/
+work/
+notes/
+*.wav
+*.mp4
+*.mp3
+*.onnx
+*.bin
+*.json
+*.txt
+!requirements.txt
+Listen.html
