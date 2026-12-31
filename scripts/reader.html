@@ -1,35 +1,212 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meeting transcript</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Transcribe</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#202320;font:17px/1.55 "Segoe UI",sans-serif}
-header{position:sticky;top:0;background:#101310;color:white;z-index:1;padding:18px 5vw;box-shadow:0 4px 12px #0001}
-.wrap,main{max-width:990px;margin:auto}h1{font-size:24px;line-height:1.2;margin:0 0 12px;letter-spacing:-.7px}h1 b{color:#c0f400}
-audio{display:block;width:100%;height:36px;margin:10px 0 5px}select,input,button,label{font:inherit;font-size:14px;border:1px solid #555b52;border-radius:6px;background:#202420;color:white;padding:7px 11px;min-width:0;cursor:pointer}
-option{background:#202420}input{cursor:text;flex:2}nav{display:flex;flex-wrap:wrap;gap:6px}#file{max-width:320px}button:hover,label:hover{background:#c0f400;color:#132000}
-small{display:block;color:#c5cbc0;font-size:12px;overflow-wrap:anywhere}
-main{padding:12px 20px 90px}article{padding:16px 10px;border-bottom:1px solid #d9ddd3;display:grid;grid-template-columns:135px 1fr;gap:12px;scroll-margin-top:260px}
-article button{align-self:start;background:none;color:#43483d;border:0;text-align:left;font:14px Consolas,monospace;padding:5px}
-article strong{display:block;color:#172719;font:700 16px "Segoe UI",sans-serif;margin-top:3px}article.active{background:#ebffc2;border-left:3px solid #7f9c00}p{margin:0}article p{cursor:pointer}h2{font-size:15px;overflow-wrap:anywhere;color:#596154}#pick{display:none}
-@media(max-width:650px){body{font-size:16px}article{display:block;padding:12px 0}article strong{display:inline;margin-left:15px}header{padding:10px}h1{font-size:18px}nav>*{max-width:100%}input{flex-basis:55%}article{scroll-margin-top:330px}main{padding:10px}}
+* { box-sizing:border-box }
+body { margin:0; color:#1a2335; background:#f8f9fc; font:17px/1.5 "Segoe UI",system-ui,sans-serif }
+header { position:sticky; top:0; z-index:1; background:#171c2d; color:#fff; padding:20px 0 22px }
+.wrap, main { width:min(920px,92%); margin:auto }
+.brand, .bar, nav, .line { display:flex; align-items:center; gap:10px }
+.brand { color:#b9c3df; font-size:14px; font-weight:600 }
+.brand svg { color:#b6a3ff }
+.brand button { margin-left:auto; color:inherit; background:none; border:none }
+h1 { font-size:clamp(21px,3vw,32px); line-height:1.25; letter-spacing:-.03em; margin:10px 0 18px; overflow-wrap:anywhere }
+button, input, select { font:inherit; color:inherit; min-width:0 }
+button, select { cursor:pointer }
+button, select, input { padding:8px 12px; border-radius:9px; background:white; border:1px solid #d7dbea; font-size:14px }
+button:hover { color:#5c42bc; background:#efebff }
+:focus-visible { outline:3px solid #977aff; outline-offset:2px }
+audio { width:100%; height:40px; display:block; border-radius:24px; background:#f1f3f4 }
+#msg { display:block; color:#ffd4a8; font-size:14px; margin-top:10px }
+#msg:empty, [hidden] { display:none }
+nav { padding:22px 0 16px; flex-wrap:wrap }
+.search { position:relative; flex:1 1 180px; min-width:0 }
+.search svg { position:absolute; left:12px; top:11px; color:#656d83 }
+input { width:100%; padding-left:39px }
+input, select, nav button { height:42px; max-width:100% }
+select { max-width:34%; padding-right:4px }
+.line { justify-content:space-between; margin-bottom:10px; color:#606980; font-size:14px }
+.line b { font-weight:650; color:#262f49 }
+section { background:white; border:1px solid #dde1eb; border-radius:14px; overflow:hidden; margin-bottom:20px }
+h2 { font-size:15px; padding:12px 20px; background:#edf0f7; overflow-wrap:anywhere; margin:0 }
+article { display:grid; grid-template-columns:106px 1fr; gap:14px; padding:17px 22px; border-left:4px solid transparent; cursor:pointer }
+article+article { border-top:1px solid #e7eaf2 }
+article:hover { background:#f8f8ff }
+article.active { background:#f0edff; border-left-color:#7454dd }
+article button { display:flex; align-items:center; gap:7px; align-self:start; border:none; background:transparent; font:14px/1.6 Consolas,monospace; padding:0; color:#646d83 }
+article.active button { color:#6441cf }
+strong { display:flex; align-items:center; gap:8px; font-size:15px; color:var(--tone); overflow-wrap:anywhere }
+strong::before { content:""; height:8px; width:8px; background:currentColor; border-radius:50%; flex:none }
+p { margin:4px 0 0; overflow-wrap:anywhere }
+mark { background:#ffea9a; border-radius:3px }
+footer { color:#646d83; font-size:13px; margin:15px 0 54px }
+@media(max-width:660px) {
+  header { padding:10px 0 14px }
+  h1 { margin:4px 0 12px }
+  nav { padding:14px 0; gap:6px }
+  .search { flex-basis:100% }
+  select, nav button { flex:1; max-width:100%; padding:5px; font-size:13px }
+  article { display:block; position:relative; padding:15px }
+  article button { position:absolute; right:12px }
+  strong { padding-right:94px }
+  p { font-size:16px }
+  .line { font-size:12px }
+}
 </style>
-<header><div class="wrap"><h1>Meeting transcript<b>.</b></h1>
-<nav><select id="file" aria-label="Recording"></select><input id="q" placeholder="Search every recording" type="search"><select id="who" aria-label="Speaker"></select><button id="now">Find playing</button><label for="pick">Locate audio</label><input type="file" id="pick" accept="audio/*,video/*"></nav>
-<audio controls id="player" preload="metadata"></audio><small id="msg"></small><small id="count"></small></div></header><main id="rows"></main>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 10v4M7 5v14M12 2v20M17 7v10M22 10v4" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+      </svg>
+      Local Transcribe
+      <button id="locate">Locate audio</button>
+      <input hidden type="file" id="pick" accept="audio/*,video/*">
+    </div>
+    <h1 id="title"></h1>
+    <audio controls id="player" preload="metadata"></audio>
+    <div id="msg" role="status"></div>
+  </div>
+</header>
+<main>
+  <nav aria-label="Transcript controls">
+    <select id="file" aria-label="Recording"></select>
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/>
+      </svg>
+      <input id="q" type="search" placeholder="Search transcript" aria-label="Search transcript">
+    </label>
+    <select id="who" aria-label="Speaker"></select>
+    <button id="now">Find current line</button>
+  </nav>
+  <div class="line"><b id="count" role="status"></b><span>Click a passage to listen</span></div>
+  <div id="rows"></div>
+  <footer>Speaker labels are estimates. Check the audio when voices overlap.</footer>
+</main>
 <script>
-const data=/*MEETINGS*/;const el=s=>document.getElementById(s),file=el('file'),q=el('q'),who=el('who'),player=el('player'),rows=el('rows'),msg=el('msg');
-let current=0,active=null,displayed=[];
-const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':');
-const add=(p,tag,s)=>{let child=document.createElement(tag);child.textContent=s;p.append(child);return child};
-file.add(new Option('All recordings','-1'));data.forEach((d,i)=>file.add(new Option((i+1)+' · '+d.name,i)));
-who.add(new Option('All speakers',''));new Set(data.flatMap(d=>d.items.map(t=>t.speaker))).forEach(s=>who.add(new Option(s,s)));
-function load(i){current=i;msg.textContent='Playing source '+(i+1)+' · '+data[i].name;player.src=data[i].src}
-function seek(i,s){if(i!==current)load(i);player.currentTime=Math.max(0,s-.3);player.play().catch(()=>{})}
-function draw(){rows.replaceChildren();displayed=[];data.forEach((d,i)=>{if(+file.value!==-1&&+file.value!==i)return;
-let turns=d.items.filter(t=>(!who.value||t.speaker===who.value)&&t.text.toLowerCase().includes(q.value.toLowerCase().trim()));if(!turns.length)return;
-add(rows,'h2',(i+1)+' / '+d.name);for(let t of turns){let a=add(rows,'article',''),button=add(a,'button','▶ '+stamp(t.start));add(button,'strong',t.speaker);add(a,'p',t.text);a.onclick=()=>{if(!getSelection().toString())seek(i,t.start)};displayed.push({a,t,i})}});el('count').textContent=displayed.length+' passages · Click a time to listen. Automatic speaker labels may be wrong, especially during interruptions.';mark()}
-function mark(){let r=displayed.find(({t,i})=>i===current&&t.start-.35<=player.currentTime&&player.currentTime<t.end);if(active!==r){active?.a.classList.remove('active');active=r;r?.a.classList.add('active')}}
-q.oninput=who.onchange=draw;file.onchange=()=>{if(+file.value>=0)load(+file.value);draw()};player.ontimeupdate=mark;
-el('now').onclick=()=>{q.value=who.value='';file.value=current;draw();(active||displayed.find(r=>r.t.start>=player.currentTime))?.a.scrollIntoView({block:'center'})};
-player.onerror=()=>{msg.textContent='Source '+(current+1)+' unavailable. Use Locate audio to select '+data[current].name};
-el('pick').onchange=e=>{let f=e.target.files[0];if(f){let i=data.findIndex(d=>d.name===f.name);if(i<0)i=current;data[i].src=URL.createObjectURL(f);load(i);file.value=i;draw()}};
-load(0);draw();
-</script></html>
+const data = /*MEETINGS*/;
+const el = id => document.getElementById(id);
+const file = el('file'), q = el('q'), who = el('who'), player = el('player');
+const rows = el('rows'), msg = el('msg');
+const speakers = [...new Set(data.flatMap(d => d.items.map(t => t.speaker)))];
+const tones = ['#6441c9', '#007568', '#ac4919', '#2054a0', '#a12a64'];
+let current = 0, active = null, displayed = [];
+
+function stamp(time) {
+  const units = [Math.floor(time / 3600), Math.floor(time / 60) % 60, Math.floor(time) % 60];
+  return units.map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function add(parent, tag, text = '') {
+  const child = document.createElement(tag);
+  child.textContent = text;
+  parent.append(child);
+  return child;
+}
+
+function load(i) {
+  current = i;
+  msg.textContent = '';
+  document.title = data[i].name + ' · Local Transcribe';
+  el('title').textContent = data[i].name.replace(/\.[^.]+$/, '');
+  player.src = data[i].src;
+}
+
+// Render search hits as text nodes, even when a speaker dictated HTML.
+function passage(parent, text, pattern) {
+  const p = add(parent, 'p');
+  if (!pattern) return p.textContent = text;
+  let offset = 0;
+  for (const match of text.matchAll(pattern)) {
+    p.append(text.slice(offset, match.index));
+    add(p, 'mark', match[0]);
+    offset = match.index + match[0].length;
+  }
+  p.append(text.slice(offset));
+}
+
+function draw() {
+  rows.replaceChildren();
+  displayed = [];
+  const term = q.value.trim();
+  const pattern = term ? new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null;
+  data.forEach((d, i) => {
+    if (file.value !== '-1' && +file.value !== i) return;
+    const turns = d.items.filter(t => (!who.value || t.speaker === who.value)
+      && t.text.toLowerCase().includes(term.toLowerCase()));
+    if (!turns.length) return;
+    const section = add(rows, 'section');
+    if (data.length > 1) add(section, 'h2', d.name);
+    for (const t of turns) {
+      const a = add(section, 'article');
+      const button = add(a, 'button', '▶ ' + stamp(t.start));
+      button.setAttribute('aria-label', 'Play ' + t.speaker + ' at ' + stamp(t.start));
+      const body = add(a, 'div');
+      add(body, 'strong', t.speaker).style.setProperty('--tone', tones[speakers.indexOf(t.speaker) % tones.length]);
+      passage(body, t.text, pattern);
+      a.onclick = event => {
+        if (event.detail && getSelection().toString()) return;
+        if (i !== current) load(i);
+        player.currentTime = Math.max(0, t.start - .3);
+        player.play().catch(() => {});
+      };
+      displayed.push({a, t, i});
+    }
+  });
+  const n = displayed.length;
+  el('count').textContent = n + (n === 1 ? ' passage' : ' passages');
+  if (!n) add(rows, 'p', term || who.value ? 'No matches. Try a different phrase or speaker.' : 'No speech found.');
+  mark();
+}
+
+function mark() {
+  const time = player.currentTime;
+  const next = displayed.find(({t, i}) => i === current && t.start - .31 <= time && time < t.end);
+  if (active !== next) {
+    active?.a.classList.remove('active');
+    active = next;
+    active?.a.classList.add('active');
+  }
+}
+
+file.add(new Option('All recordings', '-1'));
+data.forEach((d, i) => file.add(new Option(d.name, i)));
+file.hidden = data.length === 1;
+who.add(new Option('All speakers', ''));
+speakers.forEach(s => who.add(new Option(s, s)));
+q.oninput = who.onchange = draw;
+file.onchange = () => {
+  if (+file.value >= 0 && +file.value !== current) load(+file.value);
+  draw();
+};
+player.ontimeupdate = player.onseeked = mark;
+el('now').onclick = () => {
+  q.value = who.value = '';
+  file.value = current;
+  draw();
+  const target = active || displayed.find(r => r.t.end > player.currentTime) || displayed.at(-1);
+  target?.a.scrollIntoView({block:'center'});
+};
+player.onerror = () => {
+  msg.textContent = 'Open Locate audio to reconnect ' + data[current].name + ' or choose a playable copy.';
+};
+el('locate').onclick = () => el('pick').click();
+el('pick').onchange = event => {
+  const f = event.target.files[0];
+  if (!f) return;
+  let i = data.findIndex(d => d.name === f.name);
+  if (i < 0) i = current;
+  if (data[i].src.startsWith('blob:')) URL.revokeObjectURL(data[i].src);
+  data[i].src = URL.createObjectURL(f);
+  load(i);
+  file.value = i;
+  event.target.value = '';
+  draw();
+};
+load(0);
+draw();
+</script>
+</html>

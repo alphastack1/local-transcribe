@@ -1,4 +1,4 @@
 interface:
   display_name: "Local Transcribe"
-  short_description: "Offline transcripts, speaker labels and meeting recaps"
-  default_prompt: "Use $local-transcribe to transcribe these recordings locally and summarize the decisions and action items."
+  short_description: "Search recordings by speaker and replay any line"
+  default_prompt: "Use $local-transcribe to transcribe this recording and list decisions and follow-ups with timestamps."

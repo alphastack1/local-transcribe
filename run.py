@@ -13,6 +13,8 @@ import venv
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from scripts.cli import parse_args
+
 ROOT = Path(__file__).resolve().parent
 BASE = (
     Path(os.getenv("LOCAL_TRANSCRIBE_HOME") or Path.home() / ".local-transcribe")
@@ -151,10 +153,8 @@ def setup():
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if not args or args == ["--help"]:
-        sys.exit(
-            "Usage: python run.py --setup-only OR python run.py --out notes [--speakers 2] recording.mp4"
-        )
+    if args != ["--setup-only"]:
+        parse_args(args)
     setup()
     print("Models ready at", MODELS, flush=True)
     if args != ["--setup-only"]:

@@ -1,31 +1,19 @@
-import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
+
+from cli import parse_args
 
 os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", OMP_NUM_THREADS="2")
 dlls = []
 for d in (Path(sys.prefix) / "Lib/site-packages/nvidia").glob("*/bin"):
     os.environ["PATH"] = str(d) + os.pathsep + os.environ["PATH"]
     dlls.append(os.add_dll_directory(str(d)))
-import subprocess
 
-from faster_whisper.audio import decode_audio
-
-p = argparse.ArgumentParser()
-p.add_argument("files", type=Path, nargs="+")
-p.add_argument("--out", required=True, type=Path)
-p.add_argument("--speakers", type=int, default=-1)
-p.add_argument("--language", default="en")
-p.add_argument("--device", default="cpu")
-p.add_argument("--phase", choices=["asr", "voices", "render", "all"], default="all")
-p.add_argument("--terms", default="")
-p.add_argument("--names", type=Path)
-p.add_argument("--spellings", type=Path)
-p.add_argument("--models", type=Path, required=True)
-a = p.parse_args()
+a = parse_args(worker=True)
 work = a.out / "work"
 work.mkdir(parents=True, exist_ok=True)
 
@@ -139,10 +127,8 @@ def recognize(x, folder):
 
 
 def main():
-    if len({f.stem.casefold() for f in a.files}) != len(a.files):
-        p.error("Use a separate output directory per duplicate file stem")
-    if a.speakers == 0 or a.speakers < -1:
-        p.error("Specify a positive speaker count or omit --speakers")
+    from faster_whisper.audio import decode_audio
+
     if a.phase == "all":
         args = [
             sys.executable,
@@ -166,7 +152,10 @@ def main():
         for attr in ("names", "spellings"):
             if getattr(a, attr):
                 args.extend(["--" + attr, str(getattr(a, attr))])
-        task = lambda stage: args + ["--phase", stage, "--"] + list(map(str, a.files))
+
+        def task(stage):
+            return args + ["--phase", stage, "--"] + list(map(str, a.files))
+
         voice_job = subprocess.Popen(task("voices"))
         try:
             subprocess.run(task("asr"), check=True)
